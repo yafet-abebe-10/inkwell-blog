@@ -1,0 +1,84 @@
+<div class="container container-narrow">
+
+  <!-- Post -->
+  <article class="post-full">
+    <% if (post.category_name) { %>
+      <a href="/?category=<%= post.category_slug %>" class="tag tag-active"><%= post.category_name %></a>
+    <% } %>
+
+    <h1 class="post-title"><%= post.title %></h1>
+
+    <div class="post-meta">
+      <span>By <strong><%= post.author_name %></strong></span>
+      <span>·</span>
+      <span><%= new Date(post.created_at).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></span>
+    </div>
+
+    <% if (post.author_bio) { %>
+      <p class="author-bio">"<%= post.author_bio %>"</p>
+    <% } %>
+
+    <div class="post-body">
+      <%- post.content.replace(/\n/g, '<br>') %>
+    </div>
+
+    <!-- Owner Actions -->
+    <% if (currentUser && currentUser == post.author_id) { %>
+      <div class="post-actions">
+        <a href="/posts/<%= post.slug %>/edit" class="btn btn-secondary">Edit Post</a>
+        <form action="/posts/<%= post.slug %>?_method=DELETE" method="POST"
+              onsubmit="return confirm('Are you sure you want to delete this post?')">
+          <button type="submit" class="btn btn-danger">Delete Post</button>
+        </form>
+      </div>
+    <% } %>
+  </article>
+
+  <hr class="divider" />
+
+  <!-- Comments Section -->
+  <section class="comments-section">
+    <h3><%= comments.length %> Comment<%= comments.length !== 1 ? 's' : '' %></h3>
+
+    <% if (comments.length === 0) { %>
+      <p class="empty-state">No comments yet. Be the first to share your thoughts!</p>
+    <% } else { %>
+      <% comments.forEach(comment => { %>
+        <div class="comment">
+          <div class="comment-header">
+            <strong><%= comment.author_name %></strong>
+            <span class="comment-date">
+              <%= new Date(comment.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) %>
+            </span>
+          </div>
+          <p class="comment-body"><%= comment.body %></p>
+          <% if (currentUser && currentUser == comment.author_id) { %>
+            <form action="/comments/<%= comment.id %>?_method=DELETE" method="POST"
+                  onsubmit="return confirm('Delete this comment?')">
+              <button type="submit" class="btn-link btn-danger-link">Delete</button>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <!-- New Comment Form -->
+    <% if (currentUser) { %>
+      <div class="comment-form">
+        <h4>Leave a Comment</h4>
+        <form action="/posts/<%= post.slug %>/comments" method="POST">
+          <textarea name="body" rows="4" placeholder="Share your thoughts..." required></textarea>
+          <button type="submit" class="btn btn-primary">Post Comment</button>
+        </form>
+      </div>
+    <% } else { %>
+      <p class="login-prompt">
+        <a href="/auth/login">Sign in</a> to leave a comment.
+      </p>
+    <% } %>
+  </section>
+
+  <div class="back-link">
+    <a href="/">← Back to all posts</a>
+  </div>
+</div>

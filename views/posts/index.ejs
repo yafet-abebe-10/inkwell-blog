@@ -1,0 +1,50 @@
+<div class="hero">
+  <h1>Stories worth reading.</h1>
+  <p>Discover ideas, perspectives, and knowledge shared by our community.</p>
+  <% if (!currentUser) { %>
+    <a href="/auth/register" class="btn btn-primary btn-lg">Start Writing Today</a>
+  <% } else { %>
+    <a href="/posts/new" class="btn btn-primary btn-lg">Write a New Post</a>
+  <% } %>
+</div>
+
+<div class="container">
+  <!-- Category Filter -->
+  <div class="category-filter">
+    <a href="/" class="tag <%= !activeCategory ? 'tag-active' : '' %>">All</a>
+    <% categories.forEach(cat => { %>
+      <a href="/?category=<%= cat.slug %>"
+         class="tag <%= activeCategory === cat.slug ? 'tag-active' : '' %>">
+        <%= cat.name %>
+      </a>
+    <% }) %>
+  </div>
+
+  <!-- Posts Grid -->
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <p>No posts yet. <a href="/posts/new">Be the first to write one!</a></p>
+    </div>
+  <% } else { %>
+    <div class="posts-grid">
+      <% posts.forEach(post => { %>
+        <article class="post-card">
+          <% if (post.category_name) { %>
+            <a href="/?category=<%= post.category_slug %>" class="card-category"><%= post.category_name %></a>
+          <% } %>
+          <h2 class="card-title">
+            <a href="/posts/<%= post.slug %>"><%= post.title %></a>
+          </h2>
+          <% if (post.excerpt) { %>
+            <p class="card-excerpt"><%= post.excerpt %></p>
+          <% } %>
+          <div class="card-meta">
+            <span>By <strong><%= post.author_name %></strong></span>
+            <span><%= new Date(post.created_at).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></span>
+          </div>
+          <a href="/posts/<%= post.slug %>" class="card-read-more">Read more →</a>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

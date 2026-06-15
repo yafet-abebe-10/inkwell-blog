@@ -1,0 +1,50 @@
+<div class="container">
+  <div class="dashboard-header">
+    <h1>My Dashboard</h1>
+    <a href="/posts/new" class="btn btn-primary">+ New Post</a>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <p>You haven't written anything yet.</p>
+      <a href="/posts/new" class="btn btn-primary">Write your first post</a>
+    </div>
+  <% } else { %>
+    <div class="dashboard-table-wrapper">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Comments</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% posts.forEach(post => { %>
+            <tr>
+              <td><a href="/posts/<%= post.slug %>"><%= post.title %></a></td>
+              <td><%= post.category_name || '—' %></td>
+              <td>
+                <span class="badge <%= post.published ? 'badge-green' : 'badge-gray' %>">
+                  <%= post.published ? 'Published' : 'Draft' %>
+                </span>
+              </td>
+              <td><%= post.comment_count %></td>
+              <td><%= new Date(post.created_at).toLocaleDateString() %></td>
+              <td class="action-cell">
+                <a href="/posts/<%= post.slug %>/edit" class="btn btn-sm btn-secondary">Edit</a>
+                <form action="/posts/<%= post.slug %>?_method=DELETE" method="POST"
+                      onsubmit="return confirm('Delete this post?')">
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
